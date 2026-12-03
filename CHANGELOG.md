@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 (2026-12-03)
+
+
+### Features
+
+* add application code and CI workflows ([4255e8e](https://github.com/entur/rocket-launch/commit/4255e8e3a6bc76a378da8961e9c3bb7f25b5c576))
+
 ## [1.0.1](https://github.com/entur/rocket-launch/compare/v1.0.0...v1.0.1) (2026-09-07)
 
 
