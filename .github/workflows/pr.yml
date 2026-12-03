@@ -1,0 +1,89 @@
+name: PR
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  go-test:
+    name: Go Test
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src/examples/rocket-launch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: src/examples/rocket-launch/go.mod
+      - run: go test -race ./...
+
+  go-test-valkey-demo:
+    name: Go Test (valkey-demo)
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src/examples/valkey-demo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: src/examples/valkey-demo/go.mod
+      - run: go test -race ./...
+
+  docker-lint:
+    uses: entur/gha-docker/.github/workflows/lint.yml@v1
+    with:
+      dockerfile: src/examples/rocket-launch/Dockerfile
+      ignore: DL3018
+
+  docker-lint-valkey-demo:
+    uses: entur/gha-docker/.github/workflows/lint.yml@v1
+    with:
+      dockerfile: src/examples/valkey-demo/Dockerfile
+      ignore: DL3018
+
+  docker-build-rocket-launch:
+    uses: ./.github/workflows/build.yml
+    with:
+      dockerfile: src/examples/rocket-launch/Dockerfile
+      context: src/examples/rocket-launch
+      image_name: rocket-launch
+
+  docker-build-valkey-demo:
+    uses: ./.github/workflows/build.yml
+    with:
+      dockerfile: src/examples/valkey-demo/Dockerfile
+      context: src/examples/valkey-demo
+      image_name: valkey-demo
+
+  docker-scan-rocket-launch:
+    needs: docker-build-rocket-launch
+    uses: entur/gha-security/.github/workflows/docker-scan.yml@v2
+    with:
+      image_artifact: ${{ needs.docker-build-rocket-launch.outputs.image_artifact }}
+
+  docker-scan-valkey-demo:
+    needs: docker-build-valkey-demo
+    uses: entur/gha-security/.github/workflows/docker-scan.yml@v2
+    with:
+      image_artifact: ${{ needs.docker-build-valkey-demo.outputs.image_artifact }}
+
+  trigger-downstream-ci-rocket-launch:
+    needs: [go-test, docker-lint, docker-build-rocket-launch]
+    permissions:
+      id-token: write
+    uses: ./.github/workflows/trigger_dispatch.yaml
+    with:
+      workflow_type: build
+      target_repository: entur/rocket-launch-internal
+      artifact_name: ${{ needs.docker-build-rocket-launch.outputs.image_artifact }}
+
+  trigger-downstream-ci-valkey-demo:
+    needs: [go-test-valkey-demo, docker-lint-valkey-demo, docker-build-valkey-demo]
+    permissions:
+      id-token: write
+    uses: ./.github/workflows/trigger_dispatch.yaml
+    with:
+      workflow_type: build
+      target_repository: entur/rocket-launch-internal
+      artifact_name: ${{ needs.docker-build-valkey-demo.outputs.image_artifact }}
