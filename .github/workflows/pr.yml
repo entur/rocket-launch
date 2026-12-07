@@ -75,18 +75,18 @@ jobs:
     needs: [go-test, docker-lint, docker-build-rocket-launch]
     permissions:
       id-token: write
-    uses: ./.github/workflows/trigger_dispatch.yaml
+    uses: entur/gha-workflow-dispatch/.github/workflows/dispatch.yml@b0c4514dfe90d4065e20ef0e1e3cc2ffc3e4d8c1 # make-workflow
     with:
       workflow_type: build
       target_repository: entur/rocket-launch-internal
-      artifact_name: ${{ needs.docker-build-rocket-launch.outputs.image_artifact }}
+      payload: '{"artifact_name": "${{ needs.docker-build-rocket-launch.outputs.image_artifact }}"}'
 
   trigger-downstream-ci-valkey-demo:
     needs: [go-test-valkey-demo, docker-lint-valkey-demo, docker-build-valkey-demo]
     permissions:
       id-token: write
-    uses: ./.github/workflows/trigger_dispatch.yaml
+    uses: entur/gha-workflow-dispatch/.github/workflows/dispatch.yml@b0c4514dfe90d4065e20ef0e1e3cc2ffc3e4d8c1 # make-workflow
     with:
       workflow_type: build
       target_repository: entur/rocket-launch-internal
-      artifact_name: ${{ needs.docker-build-valkey-demo.outputs.image_artifact }}
+      payload: '{"artifact_name": "${{ needs.docker-build-valkey-demo.outputs.image_artifact }}"}'
