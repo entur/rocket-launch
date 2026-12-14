@@ -75,7 +75,7 @@ jobs:
     needs: [go-test, docker-lint, docker-build-rocket-launch]
     permissions:
       id-token: write
-    uses: entur/gha-workflow-dispatch/.github/workflows/dispatch.yml@b0c4514dfe90d4065e20ef0e1e3cc2ffc3e4d8c1 # make-workflow
+    uses: entur/gha-workflow-dispatch/.github/workflows/dispatch.yml@f9c34ffe71ac333ff70409e7be41bf7fe94fdaa6 # make-workflow
     with:
       workflow_type: build
       target_repository: entur/rocket-launch-internal
@@ -85,7 +85,7 @@ jobs:
     needs: [go-test-valkey-demo, docker-lint-valkey-demo, docker-build-valkey-demo]
     permissions:
       id-token: write
-    uses: entur/gha-workflow-dispatch/.github/workflows/dispatch.yml@b0c4514dfe90d4065e20ef0e1e3cc2ffc3e4d8c1 # make-workflow
+    uses: entur/gha-workflow-dispatch/.github/workflows/dispatch.yml@f9c34ffe71ac333ff70409e7be41bf7fe94fdaa6 # make-workflow
     with:
       workflow_type: build
       target_repository: entur/rocket-launch-internal
